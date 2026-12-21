@@ -1,0 +1,160 @@
+/*
+ * @Software Engineer Sushil Kumar Bhaskar
+ * @Author SKBH
+ * @Version SSDSV2.0
+ * @Since Jul 29, 2015
+ * @FileName ResourceServiceRequestValidatorImpl.java
+ * @ProjectFullName Shram Suvidha Data Sharing System
+ * @ProjectName SSDS
+ * @LeagalInfo  Copyright 2015 Shram Suvidha - Unified Portal for Labour and Employment  All Rights Reserved.
+ * @Redistribution Redistribution and use in source and binary forms, with or without modification, are NOT permitted.
+ */
+package gov.nic.uwp.webservice.services.Impl;
+
+
+import gov.nic.uwp.webservice.exception.GenericConstraintViolationException;
+import gov.nic.uwp.webservice.interfaces.ApplicationConstants;
+import gov.nic.uwp.webservice.pojo.BulkEmailModel;
+import gov.nic.uwp.webservice.pojo.BulkEmailModelUser;
+import gov.nic.uwp.webservice.pojo.EmailModel;
+import gov.nic.uwp.webservice.pojo.SmsModel;
+import gov.nic.uwp.webservice.service.message.RetrieveMessageFromDBRefWebserviceMessageClass;
+import gov.nic.uwp.webservice.services.ResourceServiceRequestValidator;
+import gov.nic.uwp.webservice.util.Util;
+
+
+
+
+// TODO: Auto-generated Javadoc
+/**
+ * The Class ResourceServiceRequestValidatorImpl.
+ */
+@net.bull.javamelody.MonitoredWithSpring
+public class ResourceServiceRequestValidatorImpl 
+extends RetrieveMessageFromDBRefWebserviceMessageClass 
+implements	ResourceServiceRequestValidator,ApplicationConstants {
+	
+	private static final long serialVersionUID = 1L;
+
+	@Override
+	public void smsRequestProcessorInputParametersValidator(SmsModel smsModel){
+
+		if(smsModel==null)		
+			throw new GenericConstraintViolationException("Invalid Input Parameters, Please Provide Parameters");
+				else if(smsModel.getAccessKey()==null || smsModel.getAccessKey().length()==0)
+					throw new GenericConstraintViolationException("Invalid Request Parameters, Please Provide accessKey field");
+						else if(smsModel.getDataSourceAgencyName()==null || smsModel.getDataSourceAgencyName().length()==0)
+							throw new GenericConstraintViolationException("Invalid Data Source Agency Name, Please Provide dataSourceAgencyName field");
+								else if(smsModel.getMobileNumber()==null || smsModel.getMobileNumber().length()==0 || smsModel.getMobileNumber().length()<10)
+									throw new GenericConstraintViolationException("mobileNumber is either null or empty, Please Provide mobileNumber field");
+										else if(!(validateMobileNumberSequence(smsModel.getMobileNumber())))
+											throw new GenericConstraintViolationException("mobileNumber must start with 9, 8 or 7, Please Provide mobileNumber field");
+												else if(smsModel.getMessageBody()==null || smsModel.getMessageBody().length()==0)
+													throw new GenericConstraintViolationException("messageBody is either null or empty, Please Provide MessageBody field");
+														else if(smsModel.getDltTemplateId()==null || smsModel.getDltTemplateId().length()==0)
+															throw new GenericConstraintViolationException("DLT Template Id is either null or empty, Please Provide DLT Template Id field");
+
+	}
+	
+	
+	private boolean validateMobileNumberSequence(String mobileNumber){
+		if(mobileNumber.startsWith("9") || mobileNumber.startsWith("8") || mobileNumber.startsWith("7") || mobileNumber.startsWith("6"))
+				return true;
+		return false;
+	}
+	@Override
+	public void emailRequestProcessorInputParametersValidator(EmailModel emailModel){
+
+		if(emailModel==null)		
+			throw new GenericConstraintViolationException("Invalid Input Parameters, Please Provide Parameters");
+				else if(emailModel.getAccessKey()==null || emailModel.getAccessKey().length()==0)
+					throw new GenericConstraintViolationException("Invalid Request Parameters, Please Provide accessKey field");
+						else if(emailModel.getDataSourceAgencyName()==null || emailModel.getDataSourceAgencyName().length()==0)
+							throw new GenericConstraintViolationException("Invalid Data Source Agency Name, Please Provide dataSourceAgencyName field");
+								else if(emailModel.getEmailId()==null || emailModel.getEmailId().length()==0 || !(Util.isEmailAddressValid(emailModel.getEmailId())))
+									throw new GenericConstraintViolationException("EmailId is either null or empty, Please Provide EmailId field");
+										else if(emailModel.getSubject()==null || emailModel.getSubject().length()==0)
+											throw new GenericConstraintViolationException("Subject is either null or empty, Please Provide Subject field");
+												else if(emailModel.getEmailBody()==null || emailModel.getEmailBody().length()==0)
+													throw new GenericConstraintViolationException("EmailBody is either null or empty, Please Provide EmailBody field");
+
+	}
+	
+	
+	@Override
+	public void emailRequestProcessorInputParametersValidator(BulkEmailModel emailModel){
+		if(emailModel==null)
+			throw new GenericConstraintViolationException("Invalid Input Parameters, Please Provide Parameters");
+		boolean bcc=false,cc=false,to=false;
+		boolean plainContentTypestatus="text/plain".equals(emailModel.getContentType().trim());
+		boolean htmlContentTypestatus="text/html".equals(emailModel.getContentType().trim());
+			
+		if (emailModel!=null && emailModel.getBcc() != null && emailModel.getBcc().length()>0) {
+			bcc=true;
+		}else if(emailModel!=null && emailModel.getCc() != null && emailModel.getCc().length()>0){
+			cc=true;			
+		}else if(emailModel!=null &&  emailModel.getTo() != null && emailModel.getTo().length()>0){
+			to=true;
+		}
+		
+			if(emailModel.getAccessKey()==null || emailModel.getAccessKey().length()==0)
+					throw new GenericConstraintViolationException("Invalid Request Parameters, Please Provide accessKey field");
+						else if(emailModel.getDataSourceAgencyName()==null || emailModel.getDataSourceAgencyName().length()==0)
+							throw new GenericConstraintViolationException("Invalid Data Source Agency Name, Please Provide dataSourceAgencyName field");
+										else if(emailModel.getSubject()==null || emailModel.getSubject().length()==0)
+											throw new GenericConstraintViolationException("Subject is either null or empty, Please Provide Subject field");
+												else if(emailModel.getEmailBody()==null || emailModel.getEmailBody().length()==0)
+													throw new GenericConstraintViolationException("EmailBody is either null or empty, Please Provide EmailBody field");
+		
+			else if(!(to || cc || bcc))
+					throw new GenericConstraintViolationException("Please provide atleast one recipient type like To,CC,BCC");
+							else if(emailModel.getContentType()==null || emailModel.getContentType().length()==0) 
+							throw new GenericConstraintViolationException("content type can`t be null or empty");
+								else if(!(plainContentTypestatus || htmlContentTypestatus))
+									throw new GenericConstraintViolationException("content type must be [text/plain] or [text/html]");
+
+	}
+	
+	
+	@Override
+	public void emailRequestProcessorInputParametersValidator(BulkEmailModelUser emailModel){
+		if(emailModel==null)
+			throw new GenericConstraintViolationException("Invalid Input Parameters, Please Provide Parameters");
+		boolean bcc=false,cc=false,to=false,from=false;
+		boolean plainContentTypestatus="text/plain".equals(emailModel.getContentType().trim());
+		boolean htmlContentTypestatus="text/html".equals(emailModel.getContentType().trim());
+			
+		
+		if (emailModel!=null && emailModel.getBcc() != null && emailModel.getBcc().length()>0) {
+			bcc=true;
+		}else if(emailModel!=null && emailModel.getCc() != null && emailModel.getCc().length()>0){
+			cc=true;			
+		}else if(emailModel!=null &&  emailModel.getTo() != null && emailModel.getTo().length()>0){
+			to=true;
+		}
+		if(emailModel!=null &&  emailModel.getFrom() != null && emailModel.getFrom().length()>0){
+			from=true;
+		}
+		
+			if(emailModel.getAccessKey()==null || emailModel.getAccessKey().length()==0)
+					throw new GenericConstraintViolationException("Invalid Request Parameters, Please Provide accessKey field");
+						else if(emailModel.getDataSourceAgencyName()==null || emailModel.getDataSourceAgencyName().length()==0)
+							throw new GenericConstraintViolationException("Invalid Data Source Agency Name, Please Provide dataSourceAgencyName field");
+										else if(emailModel.getSubject()==null || emailModel.getSubject().length()==0)
+											throw new GenericConstraintViolationException("Subject is either null or empty, Please Provide Subject field");
+												else if(emailModel.getEmailBody()==null || emailModel.getEmailBody().length()==0)
+													throw new GenericConstraintViolationException("EmailBody is either null or empty, Please Provide EmailBody field");
+		
+			else if(!(to || cc || bcc))
+					throw new GenericConstraintViolationException("Please provide atleast one recipient type like To,CC,BCC");
+							else if(emailModel.getContentType()==null || emailModel.getContentType().length()==0) 
+							throw new GenericConstraintViolationException("content type can`t be null or empty");
+								else if(!(plainContentTypestatus || htmlContentTypestatus))
+									throw new GenericConstraintViolationException("content type must be [text/plain] or [text/html]");
+								else if(!(from))
+									throw new GenericConstraintViolationException("Please provide sender email id");
+
+	}
+	
+	
+}

@@ -1,0 +1,528 @@
+/*
+ * @Software Engineer Sushil Kumar Bhaskar
+ * @Author SKBH
+ * @Version SSDSV2.0
+ * @Since Mar 4, 2016
+ * @FileName EmailGateWayService.java
+ * @ProjectFullName Shram Suvidha Data Sharing System
+ * @ProjectName SSDS
+ * @LeagalInfo  Copyright 2015 Shram Suvidha - Unified Portal for Labour and Employment  All Rights Reserved.
+ * @Redistribution Redistribution and use in source and binary forms, with or without modification, are NOT permitted.
+ */
+package gov.nic.uwp.webservice.util;
+
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.security.KeyManagementException;
+import java.security.NoSuchAlgorithmException;
+import java.security.cert.CertificateException;
+import java.util.Properties;
+
+import javax.activation.DataHandler;
+import javax.mail.Message;
+import javax.mail.Multipart;
+import javax.mail.Session;
+import javax.mail.Transport;
+import javax.mail.internet.InternetAddress;
+import javax.mail.internet.MimeBodyPart;
+import javax.mail.internet.MimeMessage;
+import javax.mail.internet.MimeMultipart;
+import javax.mail.util.ByteArrayDataSource;
+import javax.net.ssl.SSLContext;
+import javax.net.ssl.SSLSocketFactory;
+import javax.net.ssl.TrustManager;
+import javax.net.ssl.X509TrustManager;
+
+import org.apache.log4j.Logger;
+
+
+
+// TODO: Auto-generated Javadoc
+/**
+ * The Class EmailGateWayService.
+ */
+public class EmailGateWayService {
+
+	 /** The Constant logger. */
+ 	private static final Logger logger = Logger.getLogger(EmailGateWayService.class);
+	
+	/**
+	 * Method sends email to the specified email address.
+	 *
+	 * @return true, if successful
+	 * @throws IOException Signals that an I/O exception has occurred.
+	 * @throws NoSuchAlgorithmException the no such algorithm exception
+	 * @throws KeyManagementException the key management exception
+	 */
+	 
+	 /**
+	  * @return
+	  * @throws IOException
+	  * @throws NoSuchAlgorithmException
+	  * @throws KeyManagementException
+	  */
+	 private Properties readProperties() throws IOException,NoSuchAlgorithmException, KeyManagementException {
+		 InputStream emailPropertiesIS = EmailGateWayService.class.getResourceAsStream("/email.properties");
+		 Properties emailProperties = new Properties();
+		 emailProperties.load(emailPropertiesIS);
+		// emailProperties.put("mail.smtp.ssl.socketFactory",getTrustedSSLSocketFactory());
+		 return emailProperties;
+	 }
+	 
+	/**
+	 * Send email.
+	 *
+	 * @param emailAddress the email address
+	 * @param subject the subject
+	 * @param body the body
+	 * @return true, if successful
+	 */
+	public  boolean sendEmail(String emailAddress, String subject, String body) {
+		if (emailAddress == null || emailAddress.equals("")) {
+			logger.info("Email cannot be sent, as email id is blank.");
+			return false;
+		}
+		
+			InputStream emailPropertiesIS=null;
+			try {
+
+				emailPropertiesIS = EmailGateWayService.class.getResourceAsStream("/email.properties");
+				Properties emailProperties = new Properties();
+
+				emailProperties.load(emailPropertiesIS);
+			
+			Session session = Session.getDefaultInstance(emailProperties);
+			Transport transport = session.getTransport("smtp");
+			InternetAddress addressFrom = new InternetAddress(emailProperties.getProperty("mail.smtp.user"));
+			InternetAddress addressTo = new InternetAddress(emailAddress);
+			Message emailMessage = new MimeMessage(session);
+			
+			emailMessage.setFrom(addressFrom);
+			emailMessage.setRecipient(Message.RecipientType.TO, addressTo);
+			emailMessage.setSubject(subject);
+			emailMessage.setContent(body, "text/plain");
+			emailMessage.saveChanges();
+
+			transport.connect(emailProperties.getProperty("mail.smtp.user"),emailProperties.getProperty("mail.smtp.password"));
+			transport.sendMessage(emailMessage, emailMessage.getAllRecipients());
+			transport.close();
+			return true;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return false;
+		}finally{
+			try {
+				if(emailPropertiesIS!=null)
+				emailPropertiesIS.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+
+	}
+	
+	
+	public  boolean sendOtpEmail(String emailAddress, String subject, String body) {
+		if (emailAddress == null || emailAddress.equals("")) {
+			logger.info("Email cannot be sent, as email id is blank.");
+			return false;
+		}
+		
+			InputStream emailPropertiesIS=null;
+			try {
+
+				emailPropertiesIS = EmailGateWayService.class.getResourceAsStream("/emailOtp.properties");
+				Properties emailProperties = new Properties();
+
+				emailProperties.load(emailPropertiesIS);
+			
+			Session session = Session.getDefaultInstance(emailProperties);
+			Transport transport = session.getTransport("smtp");
+			InternetAddress addressFrom = new InternetAddress(emailProperties.getProperty("mail.smtp.user"));
+			InternetAddress addressTo = new InternetAddress(emailAddress);
+			Message emailMessage = new MimeMessage(session);
+			
+			emailMessage.setFrom(addressFrom);
+			emailMessage.setRecipient(Message.RecipientType.TO, addressTo);
+			emailMessage.setSubject(subject);
+			emailMessage.setContent(body, "text/plain");
+			emailMessage.saveChanges();
+
+			transport.connect(emailProperties.getProperty("mail.smtp.user"),emailProperties.getProperty("mail.smtp.password"));
+			transport.sendMessage(emailMessage, emailMessage.getAllRecipients());
+			transport.close();
+			return true;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return false;
+		}finally{
+			try {
+				if(emailPropertiesIS!=null)
+				emailPropertiesIS.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+
+	}
+
+
+	/**
+	 * Send email as html content.
+	 *
+	 * @param TO the to
+	 * @param CC the cc
+	 * @param BCC the bcc
+	 * @param subject the subject
+	 * @param body the body
+	 * @param contentType the content type
+	 * @return true, if successful
+	 */
+	public  boolean sendEmailAsHtmlContent(String TO, String CC, String BCC, String subject, String body,String contentType) {
+		boolean bcc=false,cc=false,to=false;
+		if (BCC != null && BCC.length()>0) {
+			bcc=true;
+		}
+		if(CC != null && CC.length()>0){
+			cc=true;			
+		}
+		if(TO != null && TO.length()>0){
+			to=true;
+		}
+		if(!((subject!=null && body!=null && subject.length()>0 && body.length()>0) && (bcc || cc || to ))) {
+			logger.info("Email cannot be sent, as subject & body are blank.");
+			return false;
+		}
+
+		InputStream emailPropertiesIS=null;
+		try {
+
+			emailPropertiesIS = EmailGateWayService.class.getResourceAsStream("/email.properties");
+			Properties emailProperties = new Properties();
+			emailProperties.load(emailPropertiesIS);
+			Session session = Session.getDefaultInstance(emailProperties);
+			Transport transport = session.getTransport("smtp");
+			InternetAddress addressFrom = new InternetAddress(emailProperties.getProperty("mail.smtp.user"));
+			Message emailMessage = new MimeMessage(session);
+			
+			if (to) {
+				//InternetAddress addressTo = new InternetAddress(TO);
+				String addressTo=TO;
+				emailMessage.setRecipients(Message.RecipientType.TO, InternetAddress.parse(addressTo.replaceAll("\\'", "").replaceAll("\\`", ""),true));
+			}
+			if (cc) {
+				//InternetAddress addressCC = new InternetAddress(CC);
+				String addressCC=CC;
+				emailMessage.setRecipients(Message.RecipientType.CC, InternetAddress.parse(addressCC.replaceAll("\\'", "").replaceAll("\\`", ""),true));
+			}
+			if (bcc) {
+				//InternetAddress addressBCC = new InternetAddress(BCC);
+				String addressBCC=BCC;
+				emailMessage.addRecipients(Message.RecipientType.BCC, InternetAddress.parse(addressBCC.replaceAll("\\'", "").replaceAll("\\`", ""),true));
+			}
+			emailMessage.setFrom(addressFrom);
+			emailMessage.setSubject(subject);
+			emailMessage.setContent(body, contentType);
+			emailMessage.saveChanges();
+
+			transport.connect(emailProperties.getProperty("mail.smtp.user"),emailProperties.getProperty("mail.smtp.password"));
+			transport.sendMessage(emailMessage, emailMessage.getAllRecipients());
+			transport.close();
+			return true;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return false;
+		}finally{
+			try {
+				if(emailPropertiesIS!=null)
+				emailPropertiesIS.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+
+	}
+	
+	
+	/**
+	 * Send email as html content.
+	 *
+	 * @param TO the to
+	 * @param CC the cc
+	 * @param BCC the bcc
+	 * @param subject the subject
+	 * @param body the body
+	 * @param contentType the content type
+	 * @param byte [] the attachment
+	 * @return true, if successful
+	 */
+	
+	public  boolean sendEmailAsHtmlContent(String TO, String CC, String BCC, String subject, String body,String contentType,byte[] attachment,String mimeType,String fileName ) {
+		boolean bcc=false,cc=false,to=false;
+		if (BCC != null && BCC.length()>0) {
+			bcc=true;
+		}
+		if(CC != null && CC.length()>0){
+			cc=true;			
+		}
+		if(TO != null && TO.length()>0){
+			to=true;
+		}
+		if(!((subject!=null && body!=null && subject.length()>0 && body.length()>0) && (bcc || cc || to ))) {
+			logger.info("Email cannot be sent, as subject & body are blank.");
+			return false;
+		}
+
+		
+		Multipart multipart = new MimeMultipart();
+		ByteArrayDataSource datasource=new ByteArrayDataSource(attachment,mimeType);
+		if (attachment != null && attachment.length > 0) {
+			 try {
+				  MimeBodyPart attachPart = new MimeBodyPart();
+				  attachPart.setDataHandler(new DataHandler(datasource));
+				  attachPart.setFileName(fileName);
+				  multipart.addBodyPart(attachPart);
+			    }
+			 catch (Exception e) {
+			     e.printStackTrace();
+			    }
+       }
+		
+		try {
+			Properties emailProperties = readProperties();
+			Session session = Session.getDefaultInstance(emailProperties);
+			Transport transport = session.getTransport("smtp");
+			InternetAddress addressFrom = new InternetAddress(emailProperties.getProperty("mail.smtp.user"));
+			Message emailMessage = new MimeMessage(session);
+			
+			if (to) {
+				//InternetAddress addressTo = new InternetAddress(TO);
+				String addressTo=TO;
+				emailMessage.setRecipients(Message.RecipientType.TO, InternetAddress.parse(addressTo.replaceAll("\\'", "").replaceAll("\\`", ""),true));
+			}
+			if (cc) {
+				//InternetAddress addressCC = new InternetAddress(CC);
+				String addressCC=CC;
+				emailMessage.setRecipients(Message.RecipientType.CC, InternetAddress.parse(addressCC.replaceAll("\\'", "").replaceAll("\\`", ""),true));
+			}
+			if (bcc) {
+				//InternetAddress addressBCC = new InternetAddress(BCC);
+				String addressBCC=BCC;
+				emailMessage.addRecipients(Message.RecipientType.BCC, InternetAddress.parse(addressBCC.replaceAll("\\'", "").replaceAll("\\`", ""),true));
+			}
+			
+			MimeBodyPart messageBodyPart = new MimeBodyPart();
+			
+			emailMessage.setFrom(addressFrom);
+			emailMessage.setSubject(subject);
+			messageBodyPart.setContent(body, contentType);
+			multipart.addBodyPart(messageBodyPart);
+			emailMessage.setContent(multipart);
+			emailMessage.saveChanges();
+
+			transport.connect(emailProperties.getProperty("mail.smtp.user"),emailProperties.getProperty("mail.smtp.password"));
+			transport.sendMessage(emailMessage, emailMessage.getAllRecipients());
+			transport.close();
+			return true;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return false;
+		}
+
+	}
+
+	
+	
+
+
+	/**
+	 * Send bulk email.
+	 *
+	 * @param emailAddress the email address
+	 * @param subject the subject
+	 * @param body the body
+	 * @param cc the cc
+	 * @return true, if successful
+	 */
+	public  boolean sendBulkEmail(String emailAddress, String subject,
+			String body, String cc) {
+
+		if (emailAddress == null || emailAddress.equals("")) {
+			return false;
+		}
+		InputStream emailPropertiesIS = null;
+		try {
+			Properties emailProperties = readProperties();
+			Session session = Session.getDefaultInstance(emailProperties);
+			Message emailMessage = new MimeMessage(session);
+			InternetAddress addressFrom = new InternetAddress(
+					emailProperties.getProperty("mail.smtp.user"));
+			emailMessage.setFrom(addressFrom);
+			emailMessage.setRecipients(Message.RecipientType.TO,
+					InternetAddress.parse(emailAddress, true));
+			emailMessage.setRecipients(Message.RecipientType.CC,
+					InternetAddress.parse(cc, true));
+
+			emailMessage.setSubject(subject);
+			emailMessage.setContent(body, "text/plain");
+			emailMessage.saveChanges();
+
+			Transport transport = session.getTransport("smtp");
+
+			transport.connect(emailProperties.getProperty("mail.smtp.user"),
+					emailProperties.getProperty("mail.smtp.password"));
+
+			transport.sendMessage(emailMessage, emailMessage.getAllRecipients());
+			transport.close();
+
+			return true;
+		}
+
+		catch (Exception e) {
+			e.printStackTrace();
+			return false;
+
+		} finally {
+			try {
+				if (emailPropertiesIS != null)
+					emailPropertiesIS.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+
+	}
+
+	/**
+	 * SSLSocketFactory which trusts all the server certificates.
+	 *
+	 * @return the trusted ssl socket factory
+	 * @throws NoSuchAlgorithmException the no such algorithm exception
+	 * @throws KeyManagementException the key management exception
+	 * @see SSLNOTES.txt of javamail.zip (Mail API from Sun)
+	 *      http://java.sun.com/products/javamail/
+	 */
+	private  SSLSocketFactory getTrustedSSLSocketFactory()	throws NoSuchAlgorithmException, KeyManagementException {
+		SSLContext sslCont = SSLContext.getInstance("TLS");// Initializing ssl connection object
+		sslCont.init(null, getAllTrustManager(), null);
+		return sslCont.getSocketFactory();
+	}
+
+	/**
+	 * Gets the all trust manager.
+	 *
+	 * @return the all trust manager
+	 */
+	private static TrustManager[] getAllTrustManager() {
+		return new TrustManager[] { new X509TrustManager() {
+			@Override
+			public void checkClientTrusted(java.security.cert.X509Certificate[] arg0, String arg1)throws CertificateException {
+			}
+			@Override
+			public void checkServerTrusted(java.security.cert.X509Certificate[] arg0, String arg1)throws CertificateException {
+			}
+
+			@Override
+			public java.security.cert.X509Certificate[] getAcceptedIssuers() {
+				return null;
+			}
+		} };
+	}
+
+	/**
+	 * Send email as html content.
+	 *
+	 * @param TO the to
+	 * @param CC the cc
+	 * @param BCC the bcc
+	 * @param subject the subject
+	 * @param body the body
+	 * @param contentType the content type
+	 * @return true, if successful
+	 */
+	public  boolean sendEmailAsHtmlContent(String FROM, String TO, String CC, String BCC, String subject, String body,String contentType) {
+		boolean bcc=false,cc=false,to=false,from=false;
+		if (BCC != null && BCC.length()>0) {
+			bcc=true;
+		}
+		if(CC != null && CC.length()>0){
+			cc=true;			
+		}
+		if(TO != null && TO.length()>0){
+			to=true;
+		}
+		if(FROM != null && FROM.length()>0){
+			from=true;
+		}
+		if(!((subject!=null && body!=null && subject.length()>0 && body.length()>0) && (bcc || cc || to ))) {
+			logger.info("Email cannot be sent, as subject & body are blank.");
+			return false;
+		}
+		
+		if(!( (from))) {
+			logger.info("Email cannot be sent, as sender email id is blank.");
+			return false;
+		}
+
+		InputStream emailPropertiesIS=null;
+		try {
+
+			emailPropertiesIS = EmailGateWayService.class.getResourceAsStream("/email.properties");
+			Properties emailProperties = new Properties();
+			emailProperties.load(emailPropertiesIS);
+			Session session = Session.getDefaultInstance(emailProperties);
+			Transport transport = session.getTransport("smtp");
+			//InternetAddress addressFrom = new InternetAddress(emailProperties.getProperty("mail.smtp.user"));
+			InternetAddress addressFrom = new InternetAddress(FROM);
+			Message emailMessage = new MimeMessage(session);
+			
+			if (to) {
+				//InternetAddress addressTo = new InternetAddress(TO);
+				String addressTo=TO;
+				emailMessage.setRecipients(Message.RecipientType.TO, InternetAddress.parse(addressTo.replaceAll("\\'", "").replaceAll("\\`", ""),true));
+			}
+			if (cc) {
+				//InternetAddress addressCC = new InternetAddress(CC);
+				String addressCC=CC;
+				emailMessage.setRecipients(Message.RecipientType.CC, InternetAddress.parse(addressCC.replaceAll("\\'", "").replaceAll("\\`", ""),true));
+			}
+			if (bcc) {
+				//InternetAddress addressBCC = new InternetAddress(BCC);
+				String addressBCC=BCC;
+				emailMessage.addRecipients(Message.RecipientType.BCC, InternetAddress.parse(addressBCC.replaceAll("\\'", "").replaceAll("\\`", ""),true));
+			}
+			emailMessage.setFrom(addressFrom);
+			emailMessage.setSubject(subject);
+			emailMessage.setContent(body, contentType);
+			emailMessage.saveChanges();
+
+			transport.connect(emailProperties.getProperty("mail.smtp.user"),emailProperties.getProperty("mail.smtp.password"));
+			transport.sendMessage(emailMessage, emailMessage.getAllRecipients());
+			transport.close();
+			return true;
+		} catch (Exception e) {
+			e.printStackTrace();
+			return false;
+		}finally{
+			try {
+				if(emailPropertiesIS!=null)
+				emailPropertiesIS.close();
+			} catch (IOException e) {
+				e.printStackTrace();
+			}
+		}
+
+	}
+	
+	
+	/**
+	 * The main method.
+	 *
+	 * @param args the arguments
+	 */
+	public static void main(String[] args) {
+		EmailGateWayService emailGateWayService=new EmailGateWayService();
+		emailGateWayService.sendEmailAsHtmlContent("avinash.kumar81@nic.in","avinash.iete@gmail.com",null, "Test Email","Test email hello for MOLE project. Please ignore.","text/html");
+	}
+}

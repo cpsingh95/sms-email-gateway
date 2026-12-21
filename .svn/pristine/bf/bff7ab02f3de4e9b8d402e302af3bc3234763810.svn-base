@@ -1,0 +1,12 @@
+mail.smtp.host=relay.nic.in
+#mail.smtp.host=164.100.14.95
+mail.smtp.port=25
+mail.smtp.socketFactory.port=25
+mail.smtp.auth=false
+mail.smtp.socketFactory.fallback=false
+mail.smtp.user=noreply-shramsuvidha@gov.in
+mail.smtp.password=ee@nicHq783
+email.url = https://shramsuvidha.gov.in/
+mail.smtp.debug=true
+mail.smtp.starttls.enable=true
+mail.smtp.ssl.protocols=TLSv1.2
